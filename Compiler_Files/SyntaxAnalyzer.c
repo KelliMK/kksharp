@@ -1,4 +1,5 @@
-// Author's Note: there is a lot to read here, be my guest but I wouldn't do it
+// Author's Note: there is a lot to read here. Much of the code
+//                is copied as I forgot about the pre-processor
 
 /* --- BEGIN INCLUSIONS --- */
 
@@ -23,13 +24,13 @@ FILE *inputPtrSyn;	// File pointer to main file for compiling
 FILE *tokenPtrSyn;	// File pointer to token file 
 FILE *errorPtrSyn;	// File pointer to error file
 
-// Buffer counters (must be global for function use, oh well)
+// Buffer counters 
 int buff1Count = 0;
 int buff2Count = 0;
 
 // generic variables
 int currBuff = 1;	// Current Buffer. Values should switch between 1 and 2
-int errorFlag = 0;	// Appends header to error file. Values start at zero and switch to 1.
+int errorFlag = 0;	// Appends header to error file. Values start at 0 and switch to 1.
 
 // struct pointers
 struct kkToken* currToken;
@@ -154,7 +155,6 @@ int idErrorMacro(char* inputString);
 
 /* --- BEGIN UNIQUE FUNCTIONS --- */
 
-/* --- NOT FINISHED YET --- */
 // this file's "main" function
 int syntaxAnalyzer(FILE *inputFP, FILE *tokenFP, FILE *errorFP, FILE *syntaxFP) {
 
@@ -175,7 +175,7 @@ int syntaxAnalyzer(FILE *inputFP, FILE *tokenFP, FILE *errorFP, FILE *syntaxFP) 
 	rewind(tokenPtrSyn); // for reading through the token stream
 
 	// while loop that passes tokenPtrSyn through the initial lexical "header label" of the token file
-	char currChar = ' ';	// we'll free this shortly
+	char currChar = ' ';
 	while (currChar != '\n') {
 		currChar = fgetc(tokenPtrSyn);
 	}
@@ -184,7 +184,7 @@ int syntaxAnalyzer(FILE *inputFP, FILE *tokenFP, FILE *errorFP, FILE *syntaxFP) 
 
 	// let's start by filling up our token array
 	buffer1 = fillTokenArray(tokenPtrSyn, buffer1);
-	if (compilationInterrupt) return 1;
+	if (compilationInterrupt) return 1; 
 
 	// adjust for negative number symbols
 	buffer1 = negativeCheck(buffer1, currBuff);
@@ -248,7 +248,7 @@ struct kkToken* fillTokenArray(FILE * tokenFile, struct kkToken* tokenArray) {
 	char tempString[BUFFER_SIZE];	// temporary string for the 
 	bool exitFlag = false;	// exit boolean for the while loop
 	int arrIndex = 0;	// stores where we're currently at in memory
-	int auxIntVal = 0;	// various loops and other bullshit need this for proper operation, maybe
+	int auxIntVal = 0;	// various loops need this for proper operation
 
 	// we're refilling a buffer if it's already been used, so set it to zero
 	resetBuffCount(currBuff);
@@ -261,7 +261,7 @@ struct kkToken* fillTokenArray(FILE * tokenFile, struct kkToken* tokenArray) {
 				// if our last token isn't "."
 				if (!!strcmp(tokenArray[arrIndex-1].tokenLexeme, ".")) {
 					// throw a proper error message in the console
-					printf("Critical Error:\nEnd of file reached unexpectantly.\n\".cp\" files must end with a period (\".\")\nCompilation terminated.\n");
+					printf("Critical Error:\nEnd of file reached unexpectantly.\n\".kks\" files must end with a period (\".\")\nCompilation terminated.\n");
 
 					// throw panic mode with the last token
 					panicMode(&tokenArray[arrIndex-1], -1, arrIndex-1);
@@ -327,7 +327,7 @@ struct kkToken* fillTokenArray(FILE * tokenFile, struct kkToken* tokenArray) {
 
 			currChar = fgetc(tokenFile); // needed for proper looping
 
-			// end of loop bullshit
+			// end of loop 
 			tokenArray[arrIndex] = *tokenPtr;	// inserts new token into the array! :)
 			arrIndex++;	// iterate index value
 			if (strcmp(tokenPtr->tokenType, ".") == 0) exitFlag = true;
@@ -421,7 +421,7 @@ int getSymbols(struct kkToken* functionArray, int currBuff, int hangCode) {
 	struct kkToken* currToken;	// pointer to token for checking
 	int *buffCount = malloc(sizeof(int));	// integer pointer for appropriate buffer integer
 	int currentCode = (hangCode % 16);	// for calling pushSymbol
-	int currentScope = (hangCode / 16);	// fuck this scope needs more accurate bullshit
+	int currentScope = (hangCode / 16);
 	bool pushFlag = 0;	// flag for whether or not the current token should be made into a new Symbol
 	int tempVal = 0;
 
@@ -593,7 +593,7 @@ struct kkToken* insertToken(char * inputString, int termFlag) {
 	return returnToken;
 }
 
-// this function is just a big fucking if statement for getting the proper parse type
+// this function is just a big if statement for getting the proper parse type
 char* getTokenType(char* inputString) {
 	if (strcmp(inputString, ".") == 0) {
 		return inputString;
@@ -827,7 +827,7 @@ int panicMode(struct kkToken* errorToken, int bufferPosition, int bufferEnd) {
 
 	// exit compilation due to unexpected end of file
 	if (bufferPosition == -1) {
-		printf("hi");
+		printf("Unexpected end of file reached during Syntax Analysis.\n\tCompilation terminated.\n");
 		fprintf(errorPtrSyn, "Critical Syntax Error: End of file reached without \".\" token.\n\tCompilation terminated\n\tLast token is \"%s\" of type \"%s\" on line %d\n", errorToken->tokenLexeme, errorToken->tokenType, errorToken->lineNum);
 		compilationInterrupt = 1;	// compilation interrupt flag
 	// if the top of the stack instance isn't a terminal
