@@ -63,7 +63,7 @@ void setMathDataTypes(); // for mathematical grammar rules
 
 /* --- BEGIN FUNCTIONS --- */
 
-// main function of this file. Shouldn't output shit besides errors
+// main function of this file. Shouldn't output anything besides errors
 void AnalyseSemantics(FILE *inputPtrSem, FILE *tokenPtrSem, FILE *errorPtrSem, FILE *varPtr, FILE *tableFP) {
 
 	// rewind the token file list, as that is what we'll be using for our tables
@@ -103,43 +103,6 @@ void AnalyseSemantics(FILE *inputPtrSem, FILE *tokenPtrSem, FILE *errorPtrSem, F
 
 	// check scopes
 	scopeCheck();
-
-	// debug
-	// simple test for PTest1.cp
-	/*
-	printf("PTest1.cp check:\n");
-	printf("This should be -6.540487312e-120: %s\n", globalSymbolList.rear->above->above->symbolName);
-	printf("This should be literal: %s\n", globalSymbolList.rear->above->above->symbolType);	
-	printf("This should be exp: %s\n", globalSymbolList.rear->above->above->symbolDataType);
-	printf("This should be \"ii\": %s\n", varSymbolList.front->paramArray); 
-	// */
-
-	// simple test for any generic .cp file varSymbolList
-	/*
-	struct kkSymbol* debugSym1 = varSymbolList.front;
-	printf("varSymbolList start:\n\n");
-	for (int i = 0; i < varSymbolList.count; i++) {
-		printf("Symbol %d name: \"%s\"\n", i, debugSym1->symbolName);
-		printf("type: %s\n", debugSym1->symbolType);
-		if (!strcmp(debugSym1->symbolType, "func")) printf("paramArray: %s\n", debugSym1->paramArray);
-		printf("dataType: %s\nLine Number: %d\n\n", debugSym1->symbolDataType, debugSym1->lineNum);
-		debugSym1 = debugSym1->below;
-	} 
-	// */
-	
-	// simple test for any generic .cp file globalSymbolList
-	/*
-	struct kkSymbol* tempSymbol = globalSymbolList.front;
-	printf("globalSymbolList start:\n\n");
-	for (int i = 0; i < globalSymbolList.count; i++) {
-		printf("Symbol %d name: \"%s\"\n", i, tempSymbol->symbolName);
-		printf("Initial Scope: %d\n", tempSymbol->initScope);
-		printf("type: %s\n", tempSymbol->symbolType);
-		if (TEMP_TYPE("func")) printf("paramArray: %s\n", tempSymbol->paramArray);
-		printf("dataType: %s\nLine Number: %d\n\n", tempSymbol->symbolDataType, tempSymbol->lineNum);
-		tempSymbol = tempSymbol->below;
-	}
-	// */
 }
 
 void analyseLiterals(FILE *varPtr) {
@@ -265,28 +228,6 @@ void fillSymbolList(FILE * tokenFile) {
 
 			if (strcmp(symbolPtr->symbolName, ".") == 0) exitFlag = true;
 
-
-
-			// debug statement
-			/*
-			// add symbol to varSymbolList
-		if (varSymbolList.count == 0) {
-			varSymbolList.front = symbolPtr;
-			varSymbolList.rear = symbolPtr;
-		} else {
-			symbolPtr->above = varSymbolList.rear;
-			varSymbolList.rear->below = symbolPtr;
-			varSymbolList.rear = symbolPtr;
-		}
-
-		// iterate count
-		varSymbolList.count++;
-			printf("Symbol  name: \"%s\"\n", symbolPtr->symbolName);
-			printf("Initial Scope: %d\n", symbolPtr->initScope);
-			printf("type: %s\n", symbolPtr->symbolType);
-			if (TEMP_TYPE("func")) printf("paramArray: %s\n", symbolPtr->paramArray);
-			printf("dataType: %s\nLine Number: %d\n\n", symbolPtr->symbolDataType, symbolPtr->lineNum);
-			// */
 		} else {
 			if (currChar == EOF) {
 				exitFlag = true;
@@ -298,8 +239,7 @@ void fillSymbolList(FILE * tokenFile) {
 }
 
 // Fills up the varSymbolList by reading the "_PossibleVarsAndFunctions.txt" file
-// if you modify this function, be very careful not to fuck it up. Slight adjustments might cause infinite loops
-// Big function length
+// Big spaghetti
 void fillVarSymbolList(FILE *varPtr) {
 	char tempChar = fgetc(varPtr);
 	struct kkSymbol* tempSymbol;
@@ -337,9 +277,6 @@ void fillVarSymbolList(FILE *varPtr) {
 			paramCount = paramCount + 1;
 			if (paramCount > maxArgs) maxArgs = paramCount;
 		}
-
-		// debug
-		//printf("tempChar is %c, paramCount is %d, and maxArgs is %d\n", tempChar, paramCount, maxArgs);
 
 		// go to the end of the current line
 		while (tempChar != '\n') tempChar = fgetc(varPtr);
@@ -493,8 +430,8 @@ void getRidOfIDMe() {
 	struct kkSymbol* varChecker;	// for checking varSymbolList
 	struct kkSymbol* ptrUp;
 	struct kkSymbol* ptrDown;
-	int currentScope = 1;	// for the current scope?
-	bool errorFlag;	// 
+	int currentScope = 1;
+	bool errorFlag;
 
 	// we're just getting rid of that pesky "idMe" symbolType
 	while (!TEMP_NAME(".")) {
@@ -648,24 +585,23 @@ void printTableOutput(struct kkSymbol* tempSymbol, int currScope) {
 
 	// if symbol is a literal
 	if (TEMP_TYPE("literal")){
-		// print that shit
+		// print it
 		fprintf(tableFilePtr, "<Line: %d. Lexeme: \"%s\". Type: %s. Data Type: %s.>\n", tempSymbol->lineNum, tempSymbol->symbolName, tempSymbol->symbolType, tempSymbol->symbolDataType);
 
 	// if symbol is a keyword
 	} else if (TEMP_TYPE("keyword")) {
-		// print that shit
+		// print it
 		fprintf(tableFilePtr, "<Line: %d. Lexeme: \"%s\". Type: %s. New Scope: %d.>\n", tempSymbol->lineNum, tempSymbol->symbolName, tempSymbol->symbolType, currScope + newScope);	
 
 	// if symbol is a variable
 	} else if (TEMP_TYPE("var")) {
-		// print that shit
+		// print it
 		fprintf(tableFilePtr, "<Line: %d. Lexeme: \"%s\". Type: variable. Data Type: %s.>\n", tempSymbol->lineNum, tempSymbol->symbolName, tempSymbol->symbolDataType);
 
 	} else if (TEMP_TYPE("param")) {
-		// print that shit
+		// print it
 		fprintf(tableFilePtr, "<Line: %d. Lexeme: \"%s\". Type: parameter. Data Type: %s.>\n", tempSymbol->lineNum, tempSymbol->symbolName, tempSymbol->symbolDataType);
 
-	// if the 
 	} else if (TEMP_TYPE("func")) {
 		fprintf(tableFilePtr, "<Line: %d. Lexeme: \"%s\". Type: function. Number of Parameters: %lu. Return Type: %s. Param Types: ", tempSymbol->lineNum, tempSymbol->symbolName, strlen(tempSymbol->paramArray), tempSymbol->symbolDataType);
 		if (strlen(tempSymbol->paramArray) == 0) {
@@ -753,7 +689,7 @@ int assignmentCheck() {
 				// assign ceilingType for use in error checking
 				strcpy(ceilingType, tempSymbol->above->symbolDataType);
 
-				// this function is just filled with monsterous shit
+				// this function is rough
 				while (!TEMP_NAME(";") && !TEMP_NAME("else") && !TEMP_NAME("fi")) {
 
 					// look upon this and despair, for it works
@@ -1033,7 +969,6 @@ struct kkSymbolTable* decreaseScope(struct kkSymbolTable* currTable) {
 	return returnTable;
 }
 
-// TODO TO DO FUCKING DO IT
 // Auxilliary function for scopeCheck().
 // checks out current table and all tables below it
 // param "decl": 1 means that the symbol has a type identifier/was declared, 0 means that it is a reference to a declaration somewhere else
@@ -1235,10 +1170,3 @@ void popStackSem() {
 	free(globalStack.top);
 	globalStack.top = tempSymbol;
 }
-
-
-
-/* --- BEGIN DEPRECATED CODE --- */
-/*
-
-*/

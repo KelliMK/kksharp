@@ -29,13 +29,13 @@ FILE *tablePtr;
 int main(int argc, char *argv[]) {
 
 	if (argc == 1) {	// Check for no args passed
-		printf("Please add a KKSharp (.cp) file for processing\n");
+		printf("Please add a KKSharp (.kks) file for processing\n");
 		return -1;
 	} else if (argc > 2) {	// Check for too many args passed
 		printf("Please do not add multiple files for processing\n");
 		return -1;
-	} else if (!strstr(argv[1], ".cp")) {	// Check if .cp exists in filename
-		printf("Given file not a \".cp\" file\n");
+	} else if (!strstr(argv[1], ".kks")) {	// Check if .cp exists in filename
+		printf("Given file not a \".kks\" file\n");
 		return -1;
 	}
 
@@ -83,16 +83,18 @@ int main(int argc, char *argv[]) {
 	tablePtr = fopen(tableFileName, "w+");
 	//tacPtr = fopen(tacStr, "w+");
 
-	/* --- BEGIN CALLING OTHER COMPILER FILES --- */
+	/* --- BEGIN COMPILATION --- */
 
-	// begin lexical analysis
+	// Step 1: lexical analysis
 	tokenNodeList = lexicalAnalysis(inputPtr, tokenPtr, errorPtr, tokenNodeList);
 
-	// begin syntax analysis
+	// Step 2: syntax analysis
 	syntaxAnalyzer(inputPtr, tokenPtr, errorPtr, syntaxPtr);
 
-	// begin semantic analysis
+	// Step 3: semantic analysis
 	AnalyseSemantics(inputPtr, tokenPtr, errorPtr, syntaxPtr, tablePtr);
+
+	/* -- END COMPILATION -- */
 
 	// close global file pointers
 	fclose(errorPtr);

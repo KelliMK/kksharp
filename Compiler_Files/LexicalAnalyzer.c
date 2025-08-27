@@ -34,7 +34,7 @@ int panicTrigger = 0;
 bool panicHeaderTrigger = 0;
 int lexemeTrigger = 0;
 
-// fuck it, global file pointers
+// global file pointers
 FILE *inputPtrLex;
 FILE *lexemePtrLex;
 FILE *errorPtrLex;
@@ -43,6 +43,7 @@ FILE *errorPtrLex;
 int qState = 0;	// state in the transition table
 
 /* --FUNCTIONS-- */
+
 // puts lexeme into the lexeme stream file
 int installID(int ID) {
 	// begin function
@@ -53,6 +54,7 @@ int installID(int ID) {
 	return 0;
 }
 
+// adds a gNode to the list
 void addGNode() {
 	gNode *newNode = (gNode*) malloc(sizeof(gNode));
 	currLexemes.rear->next = newNode;	// add gNode to the end of currLexemes
@@ -98,6 +100,12 @@ void panicModeLex() {
 	return;
 }
 
+// handles characters not valid in KKSharp
+void unknownCharacters() {
+	printf("Character \"%c\" not valid in KKSharp. \n\tAborting Compilation.\n", lookAhead);
+	fprintf(errorPtrLex, "Critical Error: char \" %c \" at line %d column %d\n is not valid in KKSharp", lookAhead, currLine, currCol);
+}
+
 // output == 0 for no lexeme completion, otherwise output == 1 for complete lexeme
 int getNextLexeme() {
 	int output = 0;	// 0 if state does not change, 1 if state changes
@@ -133,7 +141,9 @@ int getNextLexeme() {
 
 	// beginning of massive state machine
 	switch (qState) {
-	case 0:	// handled above 
+	case 0:	
+		// handled above 
+		// this is here for readability
 		break;
 
 	case 1:	// integer state
@@ -172,7 +182,7 @@ int getNextLexeme() {
 
 	case 3:	// complete double state
 		if (isdigit(lookAhead) != 0) {
-			// do nothing
+			output = 0; // do nothing
 		} else if ('e' == lookAhead || lookAhead == 'E') {
 			currChar = lookAhead;
 			qState = 4;
@@ -403,8 +413,12 @@ void initLexemeList() {
 	return;
 }
 
+// main function in this file
 struct gNodeList lexicalAnalysis(FILE *inputFP, FILE *lexemeFP, FILE *errorFP, struct gNodeList gNodes) {
-	// this is where this file (LexicalAnalyzer.c) should enter now
+	// string of valid characters that aren't alphanumeric
+	char valid[] = "\n\t;(),=+-*/%<> .";
+
+	// this is where this file (LexicalAnalyzer.c) should enter
 	currLexemes = gNodes;
 	inputPtrLex = inputFP;
 	lexemePtrLex = lexemeFP;
@@ -430,11 +444,11 @@ struct gNodeList lexicalAnalysis(FILE *inputFP, FILE *lexemeFP, FILE *errorFP, s
 			if (currBuffer == 0) {	// switch to buffer1, point lookAhead at buffer1
 				currBuffer++;
 				fread(buffer1, sizeof(buffer1[0]), BUFFER_SIZE, inputPtrLex);
-				lookAhead = buffer1[buffCounter];
-			} else {	// switch to buffer0, point lookAhead at buffer0
+				lookAhead = buffer1[0];
+			} else if (currBuffer == 1) {	// switch to buffer0, point lookAhead at buffer0
 				currBuffer--;
 				fread(buffer0, sizeof(buffer0[0]), BUFFER_SIZE, inputPtrLex);
-				lookAhead = buffer0[buffCounter];
+				lookAhead = buffer0[0];
 			}
 
 		} else if (currBuffer == 0) {	// buffer0
@@ -450,7 +464,7 @@ struct gNodeList lexicalAnalysis(FILE *inputFP, FILE *lexemeFP, FILE *errorFP, s
 		// Add the proper Lexeme to the lexemeBuffer
 		if ((strlen(lexemeBuffer) == 0) && lexemeTrigger > 0 && currChar != '\n' && currChar != ' ' && currChar != '\t') strncat(lexemeBuffer, &currChar, 1); // for single char lexemes
 
-		// if statement where new characters are added to the lexemeBuffer
+		// add new characters to the lexemeBuffer
 		if (status == 1) {	// return lexeme
 			searchGNodeList();
 			currChar = lookAhead;
@@ -471,10 +485,9 @@ struct gNodeList lexicalAnalysis(FILE *inputFP, FILE *lexemeFP, FILE *errorFP, s
 		}
 
 
-		if ((int)lookAhead == 0) {	// if lookahead is EOF
+		if ((int)lookAhead == 0) {	// if lookahead is End Of File
 				if (currChar != '\n' && currChar != ' ' && currChar != '\t')
 				loopExit++;
-				// loopExit = 15;
 			} 
 		buffCounter++;
 	}
@@ -483,13 +496,3 @@ struct gNodeList lexicalAnalysis(FILE *inputFP, FILE *lexemeFP, FILE *errorFP, s
 
 	return currLexemes;
 }
-
-/*
-// if-else for errorLog statement tracking
-		if (lookAhead == '\n') {
-			currCol = 0;
-			currLine++;
-		} else {
-			currCol++;
-		}
-*/
