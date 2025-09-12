@@ -42,9 +42,6 @@ FILE *errorPtrLex;
 // transition table state and miscellaneous
 int qState = 0;	// state in the transition table
 
-// string of valid characters that aren't alphanumeric
-char valid[] = "\n\t;(),=+-*/%<> .";
-
 /* --FUNCTIONS-- */
 
 // puts lexeme into the lexeme stream file
@@ -103,25 +100,10 @@ void panicModeLex() {
 	return;
 }
 
-// handles characters not valid in KKSharp
-void unknownCharacters() {
-	printf("Character \"%c\" not valid in KKSharp. \n\tAborting Compilation.\n", lookAhead);
-	fprintf(errorPtrLex, "Critical Error: char \" %c \" at line %d column %d\n is not valid in KKSharp", lookAhead, currLine, currCol);
-}
-
 // output == 0 for no lexeme completion, otherwise output == 1 for complete lexeme
 // huge state machine function
 int getNextLexeme() {
 	int output = 0;	// 0 if state does not change, 1 if state changes
-	
-	// *************** currently here ********************
-	// pointers for use in checking valid characters
-	char* lookAheadPtr = &lookAhead; 
-	char* currCharPtr = &currChar;
-
-	// checks whether currChar is legal in KKSharp
-	// use strchr() with line 46, and isalnum() 
-	if ((currCharPtr = strchr(valid, )))
 
 	// special character exceptions
 	if (qState == 0) {
@@ -470,7 +452,6 @@ struct gNodeList lexicalAnalysis(FILE *inputFP, FILE *lexemeFP, FILE *errorFP, s
 
 		// Place in loop where getNextLexeme is called
 		status = getNextLexeme();
-
 
 		// Add the proper Lexeme to the lexemeBuffer
 		if ((strlen(lexemeBuffer) == 0) && lexemeTrigger > 0 && currChar != '\n' && currChar != ' ' && currChar != '\t') strncat(lexemeBuffer, &currChar, 1); // for single char lexemes

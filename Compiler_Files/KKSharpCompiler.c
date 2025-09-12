@@ -27,11 +27,16 @@ FILE *tablePtr;
 //FILE *tacPtr;
 
 int main(int argc, char *argv[]) {
+	// function variables
+	char someChar = 'a';
+	char * charTest = &someChar;
+	int testCode = 0;
+	char valid[] = "\n\t;(),=+-*/%<> .";// valid KKSharp non-alphanumeric chars
 
 	if (argc == 1) {	// Check for no args passed
 		printf("Please add a KKSharp (.kks) file for processing\n");
 		return -1;
-	} else if (argc > 2) {	// Check for too many args passed
+	} else if (argc > 2) { // Check for too many args passed
 		printf("Please do not add multiple files for processing\n");
 		return -1;
 	} else if (!strstr(argv[1], ".kks")) {	// Check if .cp exists in filename
@@ -40,9 +45,10 @@ int main(int argc, char *argv[]) {
 	}
 
 	// Open input file in read mode
-	inputPtr = fopen(argv[1], "r");	
+	inputPtr = fopen(argv[1], "r");
 
-	if (!inputPtr) {	// check if file was opened successfully
+	// check if file was opened successfully
+	if (!inputPtr) {	
 		printf("File \"%s\" could not be opened\n", argv[1]);
 		return -1;
 	}
@@ -77,14 +83,26 @@ int main(int argc, char *argv[]) {
 	strcat(TACFileName, tacStr);	// */
 
 	// open files
-	tokenPtr = fopen(tokenFileName, "w+");
-	errorPtr = fopen(errorFileName, "w+");
-	syntaxPtr = fopen(syntaxFileName, "w+");
-	tablePtr = fopen(tableFileName, "w+");
+	tokenPtr = fopen(tokenFileName, "w+"); 
+	errorPtr = fopen(errorFileName, "w+"); 
+	syntaxPtr = fopen(syntaxFileName, "w+"); 
+	tablePtr = fopen(tableFileName, "w+"); 
 	//tacPtr = fopen(tacStr, "w+");
 
 	/* --- BEGIN COMPILATION --- */
 
+	// Step 0: Handle invalid characters
+	testCode = fscanf(inputPtr, "%c", charTest);
+	while (feof(inputPtr) == 0) {
+		if (strchr(valid, *charTest) == NULL && isalnum(someChar) == 0) {
+			printf("Character \'%c\' not valid in KKSharp. \n\tAborting Compilation.\n", *charTest);
+			fprintf(errorPtr, "Critical Error: char \'%c\' is not valid in KKSharp\n", *charTest);
+			exit( EXIT_FAILURE );
+		}
+		testCode = fscanf(inputPtr, "%c", charTest);
+	}
+	rewind(inputPtr);
+	
 	// Step 1: lexical analysis
 	tokenNodeList = lexicalAnalysis(inputPtr, tokenPtr, errorPtr, tokenNodeList);
 
