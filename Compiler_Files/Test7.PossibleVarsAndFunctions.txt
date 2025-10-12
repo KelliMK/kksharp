@@ -1,4 +1,0 @@
-Functions and Variables:
-"a": Variable with data type "int".
-"b": Variable with data type "int".
-"r": Variable with data type "int".
