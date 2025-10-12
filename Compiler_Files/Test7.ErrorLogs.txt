@@ -1,0 +1,4 @@
+Semantic Analysis Errors:
+Semantic Error: Symbol 21 on line 2 is not a valid right hand operator.
+Semantic Error: Symbol 15 on line 3 is not a valid right hand operator.
+Semantic Error: Assignment via "=" on line 5 must be on a single term. Your left hand operator is too verbose.

@@ -6,7 +6,6 @@ KKSharp is a simple programming language for rendering mathematical output, writ
 
 ### *current goals for development*
 
-- throw out code if an unrecognized character is encountered
 - render 3AC for translation to Assembly languages
 - translate 3AC to ARMv7 ASM
 - translate 3AC to other Assembly languages
