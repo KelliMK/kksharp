@@ -45,7 +45,7 @@ int main(int argc, char *argv[]) {
 	}
 
 	// Open input file in read mode
-	inputPtr = fopen(argv[1], "r");
+	inputPtr = fopen(argv[1], "r+");
 
 	// check if file was opened successfully
 	if (!inputPtr) {	
@@ -91,7 +91,7 @@ int main(int argc, char *argv[]) {
 
 	/* --- BEGIN COMPILATION --- */
 
-	// Step 0: Handle invalid characters
+	// Step 0: Scan for invalid characters
 	testCode = fscanf(inputPtr, "%c", charTest);
 	while (feof(inputPtr) == 0) {
 		if (strchr(valid, *charTest) == NULL && isalnum(someChar) == 0) {
